@@ -6,6 +6,7 @@ const Region = preload("res://scenes/maps/region.gd")
 const MapUI = preload("res://scenes/ui/exploration_map.gd")
 const AdventureMenu = preload("res://scenes/ui/adventure_menu.gd")
 const Loot = preload("res://scenes/maps/loot.gd")
+const Keyboard = preload("res://scripts/components/keyboard_bindings.gd")
 const MATERIALS: Array[String] = ["gel", "tooth", "tooth", "bone", "bone", "scale", "scale", "ash", "ash", "crest"]
 const START_REGION: String = "windhaven"
 const PORTAL_OFFSET: float = 88.0
@@ -36,6 +37,10 @@ func _ready() -> void:
 	monster_table = JSON.parse_string(FileAccess.get_file_as_string("res://data/monsters.json"))
 	map_ui.configure(world)
 	map_ui.portal_requested.connect(activate_portal)
+	map_ui.travel_requested.connect(request_flight)
+	map_ui.visibility_toggled.connect(func(open: bool) -> void: adventure_menu.utility_bar.visible = not open)
+	adventure_menu.potion_requested.connect(use_potion)
+	adventure_menu.bindings_changed.connect(refresh_shortcuts)
 	player.enemy_defeated.connect(spawn_loot)
 	load_region(START_REGION, "")
 
@@ -54,15 +59,41 @@ func _physics_process(_delta: float) -> void:
 		else:
 			var caption: String = ""
 			if service == "merchant":
-				caption = "↑  補給商店"
+				caption = Keyboard.label_for(&"move_up") + "  補給商店"
 			elif service == "mentor":
-				caption = "↑  轉職教官"
+				caption = Keyboard.label_for(&"move_up") + "  轉職教官"
 			map_ui.show_interaction(caption)
 
 	if Input.is_action_just_pressed(&"move_up"):
 		activate_portal()
 	if Input.is_action_pressed(&"pickup") or Input.is_action_just_pressed(&"pickup"):
 		pickup_nearby()
+	if Input.is_action_just_pressed(&"potion_hp"):
+		use_potion("hp_tea")
+	if Input.is_action_just_pressed(&"potion_mp"):
+		use_potion("mp_tea")
+
+
+func refresh_shortcuts() -> void:
+	map_ui.refresh_shortcut()
+	$HUD.refresh_shortcut()
+	# 下一次更新提示時，顯示新配置的互動按鍵。
+	nearby_gate = []
+	service = ""
+
+
+func use_potion(id: String) -> void:
+	if get_tree().paused or switching:
+		return
+	var result: String = profile.use_item(id)
+	player.show_floating_text(player.global_position, result, Color("#dcf8bf"))
+
+
+func request_flight(destination: String) -> void:
+	if switching or destination == active_id or not world.has(destination):
+		return
+	switching = true
+	load_region.call_deferred(destination, "", true)
 
 
 func activate_portal() -> void:
@@ -81,7 +112,7 @@ func activate_portal() -> void:
 	load_region.call_deferred(String(gate[0]), active_id)
 
 
-func load_region(destination: String, origin: String) -> void:
+func load_region(destination: String, origin: String, flight: bool = false) -> void:
 	var next_zone: Dictionary = world[destination]
 	var arrival: Vector2 = Vector2(float(next_zone["spawn"]), Region.GROUND - 2.0)
 	for gate: Array in next_zone["portals"]:
@@ -102,6 +133,9 @@ func load_region(destination: String, origin: String) -> void:
 
 	camera.limit_right = int(next_zone["width"])
 	player.enter_region(arrival, region)
+	if flight:
+		player.hurt_cooldown = 0.9
+		player.show_floating_text(arrival, "抵達" + String(next_zone["name"]), Color("#ffe2a1"))
 	camera.reset_smoothing()
 	camera.force_update_scroll()
 	nearby_gate = []

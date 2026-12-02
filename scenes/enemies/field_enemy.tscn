@@ -13,7 +13,7 @@ script = ExtResource("1")
 [node name="Visual" type="Node2D" parent="."]
 
 [node name="Art" type="Sprite2D" parent="Visual"]
-texture_filter = 1
+texture_filter = 2
 
 [node name="Readout" type="Node2D" parent="Visual"]
 

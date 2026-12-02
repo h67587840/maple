@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const CharacterStats = preload("res://scenes/player/character_stats.gd")
+const Keyboard = preload("res://scripts/components/keyboard_bindings.gd")
 
 var profile: CharacterStats
 
@@ -17,10 +18,15 @@ func _ready() -> void:
 		return
 
 	stats_toggle.pressed.connect(toggle_stats)
+	refresh_shortcut()
 	for index: int in range(increase_buttons.size()):
 		increase_buttons[index].pressed.connect(profile.allocate_ap.bind(index))
 	profile.changed.connect(refresh)
 	refresh()
+
+
+func refresh_shortcut() -> void:
+	stats_toggle.tooltip_text = "開關能力值（%s）" % Keyboard.label_for(&"toggle_stats")
 
 
 func _unhandled_input(event: InputEvent) -> void:

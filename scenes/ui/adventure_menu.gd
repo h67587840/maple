@@ -1,6 +1,10 @@
 extends CanvasLayer
 
+signal potion_requested(id: String)
+signal bindings_changed
+
 const Profile = preload("res://scenes/player/character_stats.gd")
+const Keyboard = preload("res://scripts/components/keyboard_bindings.gd")
 const THEME = preload("res://assets/maple_ui.tres")
 const COMMON_STOCK: Array[String] = ["hp_tea", "mp_tea", "wood_sword", "steel_sword", "cloth_coat", "ridge_coat", "darts"]
 
@@ -15,6 +19,11 @@ var scroll: ScrollContainer
 var mode: String
 var mentor: String
 var shop: String
+var pending_binding: StringName
+var utility_bar: HBoxContainer
+var bag_button: Button
+var hp_button: Button
+var mp_button: Button
 
 
 func _ready() -> void:
@@ -26,10 +35,20 @@ func _ready() -> void:
 	layout.theme = THEME
 	add_child(layout)
 
-	var open_bag: Button = make_button("背包 B", func() -> void: open("bag"))
-	open_bag.position = Vector2(20, 20)
-	open_bag.custom_minimum_size = Vector2(118, 46)
-	layout.add_child(open_bag)
+	utility_bar = HBoxContainer.new()
+	utility_bar.position = Vector2(20, 20)
+	utility_bar.add_theme_constant_override("separation", 7)
+	layout.add_child(utility_bar)
+	bag_button = make_button("", func() -> void: open("bag"))
+	bag_button.custom_minimum_size = Vector2(118, 46)
+	utility_bar.add_child(bag_button)
+	hp_button = make_button("", func() -> void: potion_requested.emit("hp_tea"))
+	mp_button = make_button("", func() -> void: potion_requested.emit("mp_tea"))
+	utility_bar.add_child(hp_button)
+	utility_bar.add_child(mp_button)
+	if profile != null:
+		profile.changed.connect(update_shortcuts)
+		update_shortcuts()
 
 	overlay = Control.new()
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -107,6 +126,7 @@ func open(requested: String, job: String = "") -> void:
 	elif requested != "mentor":
 		tabs.add_child(make_button("背包", choose.bind("bag")))
 		tabs.add_child(make_button("技能", choose.bind("skills")))
+		tabs.add_child(make_button("鍵位設定", choose.bind("bindings")))
 	choose(requested)
 
 
@@ -114,6 +134,7 @@ func close() -> void:
 	if not overlay.visible:
 		return
 	overlay.hide()
+	pending_binding = &""
 	get_tree().paused = false
 
 
@@ -134,8 +155,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _input(event: InputEvent) -> void:
+	if pending_binding.is_empty() or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	get_viewport().set_input_as_handled()
+	var action: StringName = pending_binding
+	pending_binding = &""
+	if event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE:
+		message.text = "已取消變更鍵位。"
+	else:
+		message.text = Keyboard.assign(action, event.physical_keycode)
+		bindings_changed.emit()
+		update_shortcuts()
+	render()
+
+
 func choose(tab: String) -> void:
 	mode = tab
+	pending_binding = &""
 	message.text = ""
 	render()
 	scroll.scroll_vertical = 0
@@ -144,6 +181,29 @@ func choose(tab: String) -> void:
 func perform(action: Callable) -> void:
 	message.text = String(action.call())
 	render()
+
+
+func update_shortcuts() -> void:
+	bag_button.text = "背包 " + Keyboard.label_for(&"toggle_inventory")
+	hp_button.text = "HP ×%d" % profile.count_of("hp_tea")
+	mp_button.text = "MP ×%d" % profile.count_of("mp_tea")
+	hp_button.tooltip_text = "紅葉藥水 · " + Keyboard.label_for(&"potion_hp")
+	mp_button.tooltip_text = "藍露藥水 · " + Keyboard.label_for(&"potion_mp")
+	hp_button.disabled = profile.count_of("hp_tea") == 0
+	mp_button.disabled = profile.count_of("mp_tea") == 0
+
+
+func begin_binding(action: StringName) -> String:
+	pending_binding = action
+	return "請按新的「%s」鍵。Esc 取消。" % Keyboard.LABELS[action]
+
+
+func reset_bindings() -> String:
+	pending_binding = &""
+	var result: String = Keyboard.reset()
+	bindings_changed.emit()
+	update_shortcuts()
+	return result
 
 
 func render() -> void:
@@ -172,10 +232,16 @@ func render() -> void:
 				var effect: String = "最多 %d 體　·　射程 %d" % [int(skill[4]), int(skill[3])]
 				if skill.size() > 6:
 					effect = "恢復生命" if skill[6] == "heal" else "短時間免受接觸傷害"
-				var shortcut: String = "X" if slot == 0 else "C"
+				var shortcut: String = Keyboard.label_for(&"skill_1" if slot == 0 else &"skill_2")
 				add_row("%s　%s　Lv. %d／5\nMP %d　·　%s" % [shortcut, skill[0], profile.skill_rank(slot), int(skill[1]), effect],
 					"+1 SP", profile.learn.bind(slot), profile.sp == 0 or profile.skill_rank(slot) >= Profile.SKILL_CAP)
 			rows.add_child(make_label("對應手機「技能1／2」。攻擊系職業技能需要裝備職業武器。", 17))
+		"bindings":
+			heading.text = "自訂鍵盤快捷鍵"
+			add_row("鍵位會儲存在這個裝置或瀏覽器。點選下方功能後按新鍵。", "恢復預設", reset_bindings)
+			for action: StringName in Keyboard.LABELS:
+				add_row("%s    ·    %s" % [Keyboard.LABELS[action], Keyboard.label_for(action)],
+					"更改", begin_binding.bind(action))
 		"mentor":
 			heading.text = "%s轉職教官" % profile.jobs[mentor]["name"]
 			add_row("轉職門檻　" + profile.advancement_requirement(mentor),

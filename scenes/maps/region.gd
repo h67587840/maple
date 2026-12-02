@@ -13,6 +13,7 @@ const EDGE: Array[Color] = [
 	Color("#9d9a92"), Color("#777786"), Color("#d37f48")
 ]
 const THEME = preload("res://assets/maple_ui.tres")
+const Portal = preload("res://scenes/maps/portal_visual.gd")
 const NPC_FRAMES = preload("res://assets/characters/wayfarer_frames.tres")
 
 var zone: Dictionary
@@ -22,13 +23,18 @@ var region_width: float
 var biome: int
 var terrain: Array[Rect2] = []
 var portal_positions: Array[Vector2] = []
-var portal_art: Array[Polygon2D] = []
+var portal_art: Array[Portal] = []
+var floor_texture: Texture2D
+var ledge_texture: Texture2D
 
 
 func _ready() -> void:
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	region_width = float(zone["width"])
 	biome = int(zone["biome"])
+	var surface_family: String = "leaf" if biome < 3 else "rock"
+	floor_texture = load("res://assets/world/floor_%s.png" % surface_family) as Texture2D
+	ledge_texture = load("res://assets/world/ledge_%s.png" % surface_family) as Texture2D
 	build_backdrop()
 	add_surface(Rect2(0, GROUND, region_width, HEIGHT - GROUND), false)
 	add_collision(Rect2(-36, -120, 36, HEIGHT + 120), 1)
@@ -66,11 +72,11 @@ func add_npc(x: float, title: String, tint: Color, job: String = "") -> void:
 	var sprite: Sprite2D = Sprite2D.new()
 	if job.is_empty():
 		sprite.texture = NPC_FRAMES.get_frame_texture(&"idle", 0)
-		sprite.offset.y = -17.0
+		sprite.offset.y = -68.0
 	else:
 		sprite.texture = load("res://assets/characters/%s.png" % job) as Texture2D
 		sprite.offset.y = -sprite.texture.get_height() * 0.5
-	sprite.scale = Vector2(3.0, 3.0)
+	sprite.scale = Vector2(0.75, 0.75)
 	sprite.modulate = tint
 	npc.add_child(sprite)
 	var nameplate: Label = Label.new()
@@ -97,24 +103,36 @@ func service_near(point: Vector2) -> String:
 func _draw() -> void:
 	if terrain.is_empty():
 		return
-	var soil: Color = SOIL[biome]
-	var edge: Color = EDGE[biome]
+	var shade: Color = [
+		Color("#fff4db"), Color("#edf8dc"), Color("#d0f4dc"),
+		Color("#e2e9fc"), Color("#b5bfd9"), Color("#ffb985")
+	][biome]
 	for surface: Rect2 in terrain:
-		draw_rect(surface, soil.darkened(0.30))
-		draw_rect(Rect2(surface.position, Vector2(surface.size.x, surface.size.y - 5.0)), soil)
-		draw_rect(Rect2(surface.position, Vector2(surface.size.x, 7.0)), edge)
-		draw_rect(Rect2(surface.position, Vector2(surface.size.x, 2.0)), edge.lightened(0.24))
-		for x: int in range(8, int(surface.size.x) - 8, 14):
-			var px: float = surface.position.x + x
-			var offset: int = int(posmod(x * 13 + int(surface.position.x), 10))
-			draw_rect(Rect2(px, surface.position.y + 7.0, 6, 5 + offset), edge.darkened(0.37))
-			if x % 3 == 0:
-				draw_rect(Rect2(px + 3, surface.position.y + 16.0 + offset * 0.2, 7, 3), soil.lightened(0.15))
-		if surface.size.y > 50.0:
-			for x: int in range(14, int(surface.size.x) - 12, 34):
-				var y: float = surface.position.y + 34.0 + posmod(x * 7, 100)
-				draw_rect(Rect2(surface.position.x + x, y, 12, 5), soil.darkened(0.22))
-				draw_rect(Rect2(surface.position.x + x + 3, y - 2.0, 5, 2), soil.lightened(0.12))
+		if surface.size.y < 50.0:
+			var platform: Rect2 = Rect2(surface.position - Vector2(5.0, 6.0),
+				Vector2(surface.size.x + 10.0, 61.0))
+			draw_texture_rect(ledge_texture, platform, false, shade)
+			continue
+
+		draw_rect(surface, SOIL[biome].darkened(0.19))
+		var tile_span: float = 820.0
+		var top_margin: float = 35.0 if biome < 3 else 10.0
+		var art_height: float = surface.size.y + top_margin + 7.0
+		var tiles: int = ceili(surface.size.x / tile_span)
+		var source: Vector2 = floor_texture.get_size()
+		var sample: Rect2 = Rect2(source.x * 0.032, 0.0, source.x * 0.936, source.y)
+		for index: int in range(tiles):
+			var x: float = surface.position.x + index * tile_span
+			var width: float = minf(tile_span, surface.end.x - x)
+			var flipped: bool = index % 2 == 1
+			draw_set_transform(Vector2(x + (width if flipped else 0.0), surface.position.y - top_margin),
+				0.0, Vector2(-1.0 if flipped else 1.0, 1.0))
+			var fragment: Rect2 = sample
+			fragment.size.x *= width / tile_span
+			if flipped:
+				fragment.position.x = sample.end.x - fragment.size.x
+			draw_texture_rect_region(floor_texture, Rect2(0, 0, width + 0.35, art_height), fragment, shade)
+		draw_set_transform(Vector2.ZERO)
 
 
 func build_backdrop() -> void:
@@ -126,31 +144,29 @@ func build_backdrop() -> void:
 	art.centered = false
 	var art_index: int = int(zone.get("art", biome))
 	art.texture = load("res://assets/world/biome_%d.png" % art_index) as Texture2D
+	art.self_modulate = Color(0.91, 0.92, 0.94)
 	var art_width: float = 1280.0 + (region_width - 1280.0) * 0.33
 	art.scale = Vector2(art_width, GROUND + 24.0) / art.texture.get_size()
 	far_layer.add_child(art)
 
-	var silhouette: Parallax2D = Parallax2D.new()
-	silhouette.z_index = -5
-	silhouette.scroll_scale = Vector2(0.68, 1.0)
-	add_child(silhouette)
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = int(hash(zone["name"]))
-	for x: int in range(20, int(region_width), 83):
-		var tall: float = rng.randf_range(14.0, 88.0)
-		var wide: float = rng.randf_range(28.0, 94.0)
-		var plant: Polygon2D = Polygon2D.new()
-		plant.position = Vector2(x, GROUND + 3)
-		plant.polygon = PackedVector2Array([
-			Vector2(-wide * 0.5, 0), Vector2(-wide * 0.44, -tall * 0.45),
-			Vector2(-wide * 0.23, -tall * 0.45), Vector2(-wide * 0.08, -tall),
-			Vector2(wide * 0.12, -tall * 0.84), Vector2(wide * 0.28, -tall * 0.54),
-			Vector2(wide * 0.43, -tall * 0.54), Vector2(wide * 0.53, 0)
-		])
-		var tint: Color = EDGE[biome].darkened(rng.randf_range(0.40, 0.61))
-		tint.a = 0.76
-		plant.color = tint
-		silhouette.add_child(plant)
+	# 繪製一層低對比的地表薄霧，避免蓋住背景的畫面細節。
+	var haze: Parallax2D = Parallax2D.new()
+	haze.z_index = -5
+	haze.scroll_scale = Vector2(0.68, 1.0)
+	add_child(haze)
+	var gradient: Gradient = Gradient.new()
+	var tone: Color = EDGE[biome].lightened(0.13)
+	gradient.colors = PackedColorArray([Color(tone, 0.0), Color(tone, 0.20)])
+	var texture: GradientTexture2D = GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill_from = Vector2(0.0, 0.0)
+	texture.fill_to = Vector2(0.0, 1.0)
+	var mist: Sprite2D = Sprite2D.new()
+	mist.centered = false
+	mist.texture = texture
+	mist.position = Vector2(0, GROUND - 109.0)
+	mist.scale = Vector2(region_width, 120.0) / texture.get_size()
+	haze.add_child(mist)
 
 
 func add_surface(rect: Rect2, one_way: bool) -> void:
@@ -214,27 +230,11 @@ func make_rect(parent: Node2D, rect: Rect2, fill: Color) -> void:
 
 
 func add_portal(spec: Array) -> void:
-	var gate: Node2D = Node2D.new()
+	var gate: Portal = Portal.new()
 	gate.position = Vector2(float(spec[1]), GROUND)
 	add_child(gate)
 	portal_positions.append(gate.position)
-	var frame: Polygon2D = Polygon2D.new()
-	frame.polygon = PackedVector2Array([
-		Vector2(-35, 0), Vector2(-35, -63), Vector2(-24, -83),
-		Vector2(0, -99), Vector2(24, -83), Vector2(35, -63), Vector2(35, 0)
-	])
-	frame.color = Color("#233b46")
-	gate.add_child(frame)
-	var glow: Polygon2D = Polygon2D.new()
-	glow.polygon = frame.polygon
-	glow.scale = Vector2(0.74, 0.85)
-	glow.color = Color("#62cfc9")
-	gate.add_child(glow)
-	portal_art.append(glow)
-	make_rect(gate, Rect2(-41, -8, 82, 8), Color("#e0be77"))
-	make_rect(gate, Rect2(-12, -35, 24, 4), Color("#f4e3a5"))
-	make_rect(gate, Rect2(-8, -43, 16, 5), Color("#f4e3a5"))
-	make_rect(gate, Rect2(-4, -49, 8, 6), Color("#f4e3a5"))
+	portal_art.append(gate)
 
 	var title: Label = Label.new()
 	title.theme = THEME
@@ -260,4 +260,4 @@ func portal_near(point: Vector2) -> Array:
 func highlight_portal(selected: Array) -> void:
 	for index: int in range(portal_art.size()):
 		var spec: Array = zone["portals"][index]
-		portal_art[index].color = Color("#b2fce1") if spec == selected else Color("#62cfc9")
+		portal_art[index].highlight(spec == selected)

@@ -121,7 +121,17 @@ unique_name_in_owner = true
 theme_override_colors/font_color = Color(1, 0.84, 0.52, 1)
 theme_override_font_sizes/font_size = 21
 
-[node name="Routes" type="Label" parent="Layout/Overlay/Center/Card/Content"]
+[node name="Footer" type="HBoxContainer" parent="Layout/Overlay/Center/Card/Content"]
+theme_override_constants/separation = 18
+
+[node name="Routes" type="Label" parent="Layout/Overlay/Center/Card/Content/Footer"]
 unique_name_in_owner = true
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.68, 0.8, 0.79, 1)
 theme_override_font_sizes/font_size = 17
+
+[node name="Fly" type="Button" parent="Layout/Overlay/Center/Card/Content/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(179, 46)
+focus_mode = 0
+text = "飛往選取地圖"

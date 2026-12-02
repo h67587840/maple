@@ -44,7 +44,7 @@ func _ready() -> void:
 	spawn_point = global_position
 	monster_name.text = display_name
 	sprite.texture = load("res://assets/world/foe_%02d.png" % sprite_id) as Texture2D
-	sprite.scale = Vector2(2.6, 2.6)
+	sprite.scale = Vector2(0.65, 0.65)
 	sprite.offset.y = -sprite.texture.get_height() * 0.5
 	$Visual/Readout.position.y = -sprite.texture.get_height() * sprite.scale.y - 5.0
 	var collider: CollisionShape2D = $CollisionShape2D
