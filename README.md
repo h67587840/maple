@@ -1,10 +1,11 @@
 # Project Maple
 
-橫向卷軸動作 RPG。創建 Lv. 1 初心者，在楓徑試煉場練習跑跳、攀梯、近身戰鬥和升級。
+橫向卷軸動作 RPG。創建 Lv. 1 初心者，從風鈴村出發，在十個連通區域跑跳、探索與打怪升級。
 
 - [在瀏覽器遊玩](https://h67587840.github.io/maple/)
-- [下載 Windows 版](https://github.com/h67587840/maple/releases/tag/v0.2.0)
+- [下載 Windows 版](https://github.com/h67587840/maple/releases/tag/v0.3.0)
 - [角色設定與造型](docs/character-design.md)
+- [世界地圖、區域與怪物](docs/world-design.md)
 - [開發進度](ROADMAP.md)
 
 ## 操作
@@ -16,9 +17,11 @@
 | 單向平台下跳 | ↓ ＋跳躍 | ↓ ＋跳躍 |
 | 攀梯 | ↑／↓ | ↑／↓ |
 | 普通攻擊 | Ctrl | 攻擊 |
+| 進入附近傳送門 | ↑ | ↑ 或「前往」按鈕 |
+| 開關大地圖 | M，Esc 可關閉 | 右上角「大地圖」 |
 | 開關能力值 | V 或 HUD 按鈕 | HUD 的「能力值」按鈕 |
 
-創角時輸入名稱，可重骰四維。綠水靈每隻提供 25 EXP，第一級需 100 EXP。每次升級發放 5 AP、3 SP，並補滿 HP 與 MP。可在能力值視窗分配 AP。
+創角時輸入名稱，可重骰四維。穿過傳送門即可往返地圖。右上角小地圖會標記玩家、傳送門與鏡頭範圍。史萊姆每隻提供 25 EXP，第一級需 100 EXP。每次升級發放 5 AP、3 SP，並補滿 HP 與 MP。可在能力值視窗分配 AP。
 
 ## 在 Godot 開啟
 

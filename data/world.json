@@ -1,0 +1,283 @@
+{
+  "windhaven": {
+    "name": "風鈴村",
+    "terrain": "鄉野聚落",
+    "biome": 0,
+    "width": 1880,
+    "atlas": [82, 228],
+    "level": 0,
+    "spawn": 250,
+    "platforms": [
+      [396, 455, 320],
+      [964, 390, 344],
+      [1460, 484, 250]
+    ],
+    "ladders": [1],
+    "monsters": [],
+    "portals": [
+      ["sap_path", 1750, -1]
+    ]
+  },
+  "sap_path": {
+    "name": "樹液小徑",
+    "terrain": "晴日森林",
+    "biome": 1,
+    "width": 2290,
+    "atlas": [248, 228],
+    "level": 1,
+    "spawn": 300,
+    "platforms": [
+      [430, 438, 330],
+      [845, 360, 340],
+      [1340, 452, 330],
+      [1750, 383, 300]
+    ],
+    "ladders": [1, 3],
+    "monsters": [
+      ["green_slime", 540],
+      ["green_slime", 985],
+      ["green_slime", 1270],
+      ["goblin", 1750, 3],
+      ["green_slime", 1940]
+    ],
+    "portals": [
+      ["windhaven", 130, 1],
+      ["whisper_woods", 2160, -1]
+    ]
+  },
+  "whisper_woods": {
+    "name": "葉語密林",
+    "terrain": "幽深森林",
+    "biome": 1,
+    "art": 6,
+    "width": 2720,
+    "atlas": [414, 228],
+    "level": 2,
+    "spawn": 300,
+    "platforms": [
+      [360, 438, 250],
+      [695, 352, 370],
+      [1260, 435, 320],
+      [1690, 372, 332],
+      [2190, 452, 280]
+    ],
+    "ladders": [1, 3],
+    "monsters": [
+      ["goblin", 480],
+      ["goblin", 1040],
+      ["orc", 1500],
+      ["goblin", 1870],
+      ["orc", 2240]
+    ],
+    "portals": [
+      ["sap_path", 130, 1],
+      ["falcon_ridge", 1300, -1],
+      ["reed_fen", 2590, -1]
+    ]
+  },
+  "reed_fen": {
+    "name": "水蘆澤",
+    "terrain": "淺水濕地",
+    "biome": 2,
+    "width": 2550,
+    "atlas": [579, 228],
+    "level": 2,
+    "spawn": 300,
+    "platforms": [
+      [450, 482, 340],
+      [900, 420, 278],
+      [1240, 359, 280],
+      [1690, 424, 390],
+      [2130, 492, 290]
+    ],
+    "ladders": [2],
+    "monsters": [
+      ["green_slime", 480],
+      ["lizard", 850],
+      ["lizard", 1350],
+      ["goblin", 1900],
+      ["lizard", 2190]
+    ],
+    "portals": [
+      ["whisper_woods", 130, 1],
+      ["moss_falls", 2420, -1]
+    ]
+  },
+  "moss_falls": {
+    "name": "苔瀑谷",
+    "terrain": "瀑布峽谷",
+    "biome": 2,
+    "art": 7,
+    "width": 2810,
+    "atlas": [743, 228],
+    "level": 3,
+    "spawn": 300,
+    "platforms": [
+      [400, 463, 280],
+      [780, 368, 300],
+      [1130, 291, 320],
+      [1570, 392, 310],
+      [2110, 452, 420]
+    ],
+    "ladders": [2, 3],
+    "monsters": [
+      ["lizard", 460],
+      ["orc", 990],
+      ["harpy", 1570, 3],
+      ["lizard", 1875],
+      ["harpy", 2380]
+    ],
+    "portals": [
+      ["reed_fen", 130, 1],
+      ["ember_rift", 2680, -1]
+    ]
+  },
+  "falcon_ridge": {
+    "name": "隼鳴山脊",
+    "terrain": "高山谷地",
+    "biome": 3,
+    "width": 2900,
+    "atlas": [414, 85],
+    "level": 3,
+    "spawn": 300,
+    "platforms": [
+      [335, 461, 260],
+      [690, 361, 330],
+      [1100, 294, 300],
+      [1520, 378, 310],
+      [1950, 457, 342],
+      [2370, 375, 325]
+    ],
+    "ladders": [2, 5],
+    "monsters": [
+      ["orc", 520],
+      ["harpy", 890],
+      ["harpy", 1340],
+      ["skeleton", 1820],
+      ["harpy", 2370, 5],
+      ["orc", 2510]
+    ],
+    "portals": [
+      ["whisper_woods", 130, 1],
+      ["moonwatch", 2770, -1]
+    ]
+  },
+  "moonwatch": {
+    "name": "月望遺跡",
+    "terrain": "月下古城",
+    "biome": 4,
+    "width": 2640,
+    "atlas": [579, 85],
+    "level": 4,
+    "spawn": 300,
+    "platforms": [
+      [430, 440, 330],
+      [840, 362, 280],
+      [1290, 433, 312],
+      [1660, 343, 300],
+      [2190, 455, 340]
+    ],
+    "ladders": [1, 3],
+    "monsters": [
+      ["skeleton", 490],
+      ["skeleton", 840, 1],
+      ["dark_mage", 1220],
+      ["skeleton", 1690],
+      ["dark_knight", 2150]
+    ],
+    "portals": [
+      ["falcon_ridge", 130, 1],
+      ["black_spire", 2510, -1]
+    ]
+  },
+  "black_spire": {
+    "name": "黑棘堡",
+    "terrain": "荒廢要塞",
+    "biome": 4,
+    "art": 8,
+    "width": 2860,
+    "atlas": [743, 85],
+    "level": 5,
+    "spawn": 300,
+    "platforms": [
+      [420, 431, 320],
+      [870, 318, 330],
+      [1230, 395, 300],
+      [1640, 459, 350],
+      [2120, 362, 355],
+      [2440, 468, 230]
+    ],
+    "ladders": [1, 4],
+    "monsters": [
+      ["skeleton", 470],
+      ["dark_knight", 920],
+      ["dark_mage", 1390],
+      ["hellhound", 1800],
+      ["dark_knight", 2250],
+      ["dark_mage", 2440, 5]
+    ],
+    "portals": [
+      ["moonwatch", 130, 1],
+      ["cinder_crown", 2730, -1]
+    ]
+  },
+  "ember_rift": {
+    "name": "赤燼裂谷",
+    "terrain": "火山荒原",
+    "biome": 5,
+    "width": 2750,
+    "atlas": [743, 371],
+    "level": 5,
+    "spawn": 300,
+    "platforms": [
+      [435, 476, 275],
+      [810, 389, 340],
+      [1220, 449, 320],
+      [1570, 337, 287],
+      [1990, 447, 340],
+      [2320, 371, 260]
+    ],
+    "ladders": [3, 5],
+    "monsters": [
+      ["hellhound", 480],
+      ["orc", 880],
+      ["hellhound", 1240],
+      ["dark_mage", 1640],
+      ["hellhound", 2070],
+      ["dark_knight", 2390]
+    ],
+    "portals": [
+      ["moss_falls", 130, 1],
+      ["cinder_crown", 2620, -1]
+    ]
+  },
+  "cinder_crown": {
+    "name": "玄火王冠",
+    "terrain": "頂峰獵場",
+    "biome": 5,
+    "art": 9,
+    "width": 3010,
+    "atlas": [900, 228],
+    "level": 6,
+    "spawn": 300,
+    "platforms": [
+      [420, 449, 285],
+      [790, 341, 328],
+      [1320, 430, 345],
+      [1800, 340, 333],
+      [2300, 415, 325]
+    ],
+    "ladders": [1, 3],
+    "monsters": [
+      ["hellhound", 560],
+      ["dark_knight", 940],
+      ["chimera", 1550],
+      ["dark_mage", 2180],
+      ["harpy", 2650]
+    ],
+    "portals": [
+      ["ember_rift", 130, 1],
+      ["black_spire", 2880, -1]
+    ]
+  }
+}

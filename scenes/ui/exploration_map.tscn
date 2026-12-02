@@ -1,0 +1,127 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/exploration_map.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/minimap_view.gd" id="2"]
+[ext_resource type="Script" path="res://scenes/ui/atlas_view.gd" id="3"]
+[ext_resource type="Theme" path="res://assets/maple_ui.tres" id="4"]
+
+[node name="ExplorationMap" type="CanvasLayer"]
+process_mode = 3
+layer = 4
+script = ExtResource("1")
+
+[node name="Layout" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("4")
+
+[node name="MapStack" type="VBoxContainer" parent="Layout"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -333.0
+offset_right = -20.0
+offset_top = 20.0
+offset_bottom = 20.0
+theme_override_constants/separation = 7
+mouse_filter = 2
+
+[node name="MapCard" type="PanelContainer" parent="Layout/MapStack"]
+mouse_filter = 2
+
+[node name="MapContent" type="VBoxContainer" parent="Layout/MapStack/MapCard"]
+theme_override_constants/separation = 4
+mouse_filter = 2
+
+[node name="Heading" type="HBoxContainer" parent="Layout/MapStack/MapCard/MapContent"]
+mouse_filter = 2
+
+[node name="RegionName" type="Label" parent="Layout/MapStack/MapCard/MapContent/Heading"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.84, 0.52, 1)
+theme_override_font_sizes/font_size = 23
+
+[node name="ShowAtlas" type="Button" parent="Layout/MapStack/MapCard/MapContent/Heading"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 44)
+focus_mode = 0
+theme_override_font_sizes/font_size = 17
+text = "大地圖 M"
+
+[node name="MiniMap" type="Control" parent="Layout/MapStack/MapCard/MapContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="MapFooter" type="HBoxContainer" parent="Layout/MapStack/MapCard/MapContent"]
+mouse_filter = 2
+
+[node name="RegionKind" type="Label" parent="Layout/MapStack/MapCard/MapContent/MapFooter"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.68, 0.8, 0.79, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="Here" type="Label" parent="Layout/MapStack/MapCard/MapContent/MapFooter"]
+theme_override_colors/font_color = Color(1, 0.84, 0.52, 1)
+theme_override_font_sizes/font_size = 15
+text = "● 目前位置"
+
+[node name="PortalButton" type="Button" parent="Layout/MapStack"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(175, 48)
+size_flags_horizontal = 8
+focus_mode = 0
+
+[node name="Overlay" type="Control" parent="Layout"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Shade" type="ColorRect" parent="Layout/Overlay"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.038, 0.075, 0.10, 0.81)
+
+[node name="Center" type="CenterContainer" parent="Layout/Overlay"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Card" type="PanelContainer" parent="Layout/Overlay/Center"]
+
+[node name="Content" type="VBoxContainer" parent="Layout/Overlay/Center/Card"]
+theme_override_constants/separation = 9
+
+[node name="Heading" type="HBoxContainer" parent="Layout/Overlay/Center/Card/Content"]
+
+[node name="Title" type="Label" parent="Layout/Overlay/Center/Card/Content/Heading"]
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 31
+text = "楓徑世界地圖"
+
+[node name="CloseAtlas" type="Button" parent="Layout/Overlay/Center/Card/Content/Heading"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 44)
+focus_mode = 0
+text = "關閉"
+
+[node name="Atlas" type="Control" parent="Layout/Overlay/Center/Card/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(980, 415)
+mouse_filter = 2
+script = ExtResource("3")
+
+[node name="Details" type="Label" parent="Layout/Overlay/Center/Card/Content"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(1, 0.84, 0.52, 1)
+theme_override_font_sizes/font_size = 21
+
+[node name="Routes" type="Label" parent="Layout/Overlay/Center/Card/Content"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.68, 0.8, 0.79, 1)
+theme_override_font_sizes/font_size = 17

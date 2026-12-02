@@ -8,7 +8,7 @@ const ENEMY_MASK: int = 1 << 3
 const ATTACK_COOLDOWN: float = 0.36
 const HURT_COOLDOWN: float = 1.2
 const CharacterStats = preload("res://scenes/player/character_stats.gd")
-const GreenSlime = preload("res://scenes/enemies/green_slime.gd")
+const FieldEnemy = preload("res://scenes/enemies/field_enemy.gd")
 const FloatingText = preload("res://scripts/components/floating_text.gd")
 
 @export var speed: float = 310.0
@@ -28,6 +28,7 @@ var dropped_platform: PhysicsBody2D
 var drop_clear_y: float
 var facing_direction: float = 1.0
 var spawn_point: Vector2
+var feedback_layer: Node2D
 var attack_shape: RectangleShape2D = RectangleShape2D.new()
 var attack_cooldown: float = 0.0
 var hurt_cooldown: float = 0.0
@@ -105,16 +106,16 @@ func attack() -> void:
 	query.transform = Transform2D(0.0, global_position + Vector2(59.0 * facing_direction, -29.0))
 	query.collision_mask = ENEMY_MASK
 
-	var target: GreenSlime
+	var target: FieldEnemy
 	var closest: float = INF
 	var hits: Array[Dictionary] = get_world_2d().direct_space_state.intersect_shape(query)
 	for hit: Dictionary in hits:
-		var slime: GreenSlime = hit["collider"] as GreenSlime
-		if slime == null or slime.hp == 0:
+		var enemy: FieldEnemy = hit["collider"] as FieldEnemy
+		if enemy == null or enemy.hp == 0:
 			continue
-		var distance: float = global_position.distance_squared_to(slime.global_position)
+		var distance: float = global_position.distance_squared_to(enemy.global_position)
 		if distance < closest:
-			target = slime
+			target = enemy
 			closest = distance
 
 	if target == null:
@@ -142,23 +143,35 @@ func update_sprite() -> void:
 
 func check_contact_damage() -> void:
 	for body: Node2D in contact_sensor.get_overlapping_bodies():
-		var slime: GreenSlime = body as GreenSlime
-		if slime == null or slime.hp == 0:
+		var enemy: FieldEnemy = body as FieldEnemy
+		if enemy == null or enemy.hp == 0:
 			continue
 		hurt_cooldown = HURT_COOLDOWN
-		profile.take_contact_damage(slime.attack_power)
+		profile.take_contact_damage(enemy.attack_power)
 		if profile.hp == 0:
 			respawn()
 		return
 
 
 func respawn() -> void:
+	return_to_spawn()
+	profile.restore_vitals()
+
+
+func enter_region(arrival: Vector2, region: Node2D) -> void:
+	spawn_point = arrival
+	feedback_layer = region
+	attack_cooldown = 0.0
+	hurt_cooldown = 0.0
+	return_to_spawn()
+
+
+func return_to_spawn() -> void:
 	stop_climbing()
 	if is_instance_valid(dropped_platform):
 		remove_collision_exception_with(dropped_platform)
 		dropped_platform = null
 	global_position = spawn_point
-	profile.restore_vitals()
 
 
 func show_level_up(new_level: int) -> void:
@@ -167,7 +180,8 @@ func show_level_up(new_level: int) -> void:
 
 func show_floating_text(origin: Vector2, message: String, tint: Color) -> void:
 	var feedback: FloatingText = FloatingText.new()
-	get_parent().add_child(feedback)
+	var layer: Node = feedback_layer if is_instance_valid(feedback_layer) else get_parent()
+	layer.add_child(feedback)
 	feedback.size.x = 176.0
 	feedback.global_position = origin + Vector2(-88.0, -111.0)
 	feedback.play(message, tint)

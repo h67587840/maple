@@ -1,11 +1,122 @@
 {
   "green_slime": {
-    "name": "綠水靈",
+    "name": "史萊姆",
     "max_hp": 28,
     "exp": 25,
     "atk": 8,
     "def": 1,
-    "move_speed": 66.0,
-    "respawn_seconds": 3.0
+    "move_speed": 66,
+    "sprite": 0,
+    "body": [42, 30],
+    "hover": 0,
+    "respawn_seconds": 3
+  },
+  "goblin": {
+    "name": "哥布林",
+    "max_hp": 37,
+    "exp": 34,
+    "atk": 9,
+    "def": 2,
+    "move_speed": 91,
+    "sprite": 1,
+    "body": [49, 48],
+    "hover": 0,
+    "respawn_seconds": 3
+  },
+  "orc": {
+    "name": "獸人",
+    "max_hp": 56,
+    "exp": 49,
+    "atk": 11,
+    "def": 3,
+    "move_speed": 58,
+    "sprite": 2,
+    "body": [63, 53],
+    "hover": 0,
+    "respawn_seconds": 3
+  },
+  "skeleton": {
+    "name": "骷髏兵",
+    "max_hp": 55,
+    "exp": 56,
+    "atk": 10,
+    "def": 4,
+    "move_speed": 78,
+    "sprite": 3,
+    "body": [52, 51],
+    "hover": 0,
+    "respawn_seconds": 3
+  },
+  "dark_knight": {
+    "name": "暗黑騎士",
+    "max_hp": 93,
+    "exp": 92,
+    "atk": 15,
+    "def": 7,
+    "move_speed": 58,
+    "sprite": 4,
+    "body": [64, 59],
+    "hover": 0,
+    "respawn_seconds": 3
+  },
+  "lizard": {
+    "name": "蜥蜴人",
+    "max_hp": 49,
+    "exp": 45,
+    "atk": 10,
+    "def": 3,
+    "move_speed": 82,
+    "sprite": 5,
+    "body": [61, 50],
+    "hover": 0,
+    "respawn_seconds": 3
+  },
+  "harpy": {
+    "name": "哈比",
+    "max_hp": 44,
+    "exp": 55,
+    "atk": 9,
+    "def": 2,
+    "move_speed": 103,
+    "sprite": 6,
+    "body": [67, 41],
+    "hover": 23,
+    "respawn_seconds": 3
+  },
+  "hellhound": {
+    "name": "地獄犬",
+    "max_hp": 67,
+    "exp": 67,
+    "atk": 13,
+    "def": 4,
+    "move_speed": 118,
+    "sprite": 7,
+    "body": [73, 39],
+    "hover": 0,
+    "respawn_seconds": 3
+  },
+  "dark_mage": {
+    "name": "暗黑術士",
+    "max_hp": 66,
+    "exp": 73,
+    "atk": 12,
+    "def": 4,
+    "move_speed": 63,
+    "sprite": 8,
+    "body": [53, 55],
+    "hover": 0,
+    "respawn_seconds": 3
+  },
+  "chimera": {
+    "name": "奇美拉",
+    "max_hp": 152,
+    "exp": 175,
+    "atk": 16,
+    "def": 6,
+    "move_speed": 68,
+    "sprite": 9,
+    "body": [93, 63],
+    "hover": 0,
+    "respawn_seconds": 8
   }
 }
