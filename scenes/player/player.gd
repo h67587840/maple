@@ -1,15 +1,21 @@
 extends CharacterBody2D
 
+signal enemy_defeated(sprite_id: int, location: Vector2)
+
 enum MovementState { IDLE, WALK, JUMP, FALL, CLIMB }
 
 const PLATFORM_LAYER: int = 2
-const DROP_CLEARANCE: float = 56.0
+const DROP_CLEARANCE: float = 70.0
 const ENEMY_MASK: int = 1 << 3
 const ATTACK_COOLDOWN: float = 0.36
 const HURT_COOLDOWN: float = 1.2
 const CharacterStats = preload("res://scenes/player/character_stats.gd")
 const FieldEnemy = preload("res://scenes/enemies/field_enemy.gd")
 const FloatingText = preload("res://scripts/components/floating_text.gd")
+const RANGED_TRAIL: Array[Vector2] = [
+	Vector2(15, -35), Vector2(73, -43), Vector2(104, -35),
+	Vector2(73, -27), Vector2(37, -30)
+]
 
 @export var speed: float = 310.0
 @export var jump_speed: float = 630.0
@@ -18,6 +24,7 @@ const FloatingText = preload("res://scripts/components/floating_text.gd")
 
 @onready var ladder_sensor: Area2D = $LadderSensor
 @onready var sprite: AnimatedSprite2D = $Sprite
+@onready var class_sprite: Sprite2D = $ClassArt
 @onready var contact_sensor: Area2D = $ContactSensor
 @onready var slash: Polygon2D = $Slash
 
@@ -32,27 +39,38 @@ var feedback_layer: Node2D
 var attack_shape: RectangleShape2D = RectangleShape2D.new()
 var attack_cooldown: float = 0.0
 var hurt_cooldown: float = 0.0
+var slash_active: bool = false
+var displayed_job: String = "novice"
+var slash_shape: PackedVector2Array
 
 
 func _ready() -> void:
 	spawn_point = global_position
-	attack_shape.size = Vector2(90.0, 48.0)
+	slash_shape = slash.polygon
+	attack_shape.size = Vector2(108.0, 60.0)
 	if profile != null:
 		profile.leveled_up.connect(show_level_up)
+		profile.changed.connect(refresh_class_sprite)
+		refresh_class_sprite()
 
 
 func _physics_process(delta: float) -> void:
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	hurt_cooldown = maxf(0.0, hurt_cooldown - delta)
-	slash.visible = attack_cooldown > ATTACK_COOLDOWN - 0.14
+	slash.visible = slash_active and attack_cooldown > ATTACK_COOLDOWN - 0.14
 	modulate.a = 0.56 if hurt_cooldown > 0.0 else 1.0
 
 	update_movement(delta)
 
 	if profile != null:
 		var wants_attack: bool = Input.is_action_pressed(&"attack") or Input.is_action_just_pressed(&"attack")
-		if state != MovementState.CLIMB and attack_cooldown == 0.0 and wants_attack:
-			attack()
+		if state != MovementState.CLIMB and attack_cooldown == 0.0:
+			if Input.is_action_just_pressed(&"skill_1"):
+				cast_skill(0)
+			elif Input.is_action_just_pressed(&"skill_2"):
+				cast_skill(1)
+			elif wants_attack:
+				normal_attack()
 		if hurt_cooldown == 0.0:
 			check_contact_damage()
 	update_sprite()
@@ -95,42 +113,92 @@ func update_movement(delta: float) -> void:
 		state = MovementState.JUMP if velocity.y < 0.0 else MovementState.FALL
 
 
-func attack() -> void:
+func normal_attack() -> void:
+	var reach: float = 126.0
+	var shade: Color = Color("#ffd58a")
+	var equipped: String = String(profile.gear["weapon"])
+	var equipped_class: String = String(profile.items.get(equipped, {}).get("job", ""))
+	if equipped_class == profile.job:
+		match profile.job:
+			"mage":
+				reach = 207.0
+				shade = Color("#b3eaff")
+			"archer":
+				reach = 275.0
+				shade = Color("#c9e89b")
+			"rogue":
+				if profile.ammo > 0:
+					profile.ammo -= 1
+					profile.changed.emit()
+					reach = 239.0
+					shade = Color("#d0bbff")
+	attack(reach, 1.0, 1, shade)
+
+
+func cast_skill(slot: int) -> void:
+	var failure: String = profile.spend_for_skill(slot)
+	var skill: Array = profile.skill_at(slot)
+	var tint: Color = Color(String(skill[5]))
+	if not failure.is_empty():
+		show_floating_text(global_position, failure, Color("#ffc3a7"))
+		return
+	var rank: int = profile.skill_rank(slot)
+	if skill.size() > 6:
+		attack_cooldown = ATTACK_COOLDOWN
+		slash_active = false
+		if skill[6] == "heal":
+			profile.hp = mini(profile.max_hp(), profile.hp + 16 + rank * 9)
+			profile.changed.emit()
+		else:
+			hurt_cooldown = maxf(hurt_cooldown, 1.8 + rank * 0.8)
+	else:
+		attack(float(skill[3]), float(skill[2]) + (rank - 1) * 0.19, int(skill[4]), tint)
+	show_floating_text(global_position, String(skill[0]), tint)
+
+
+func attack(reach: float, multiplier: float, target_count: int, tint: Color) -> void:
 	attack_cooldown = ATTACK_COOLDOWN
-	slash.scale.x = facing_direction
+	slash_active = true
+	slash.polygon = slash_shape if reach < 180.0 else PackedVector2Array(RANGED_TRAIL)
+	slash.scale = Vector2(facing_direction * reach / 104.0, 1.25 if reach < 180.0 else 0.55)
+	slash.position.y = -8.0 if reach < 180.0 else -20.0
+	slash.color = tint
 	slash.show()
 
 	# 每次揮擊只查詢一次目前面向的矩形範圍。
+	attack_shape.size.x = reach - 12.0
 	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
 	query.shape = attack_shape
-	query.transform = Transform2D(0.0, global_position + Vector2(59.0 * facing_direction, -29.0))
+	query.transform = Transform2D(0.0, global_position + Vector2((reach + 12.0) * 0.5 * facing_direction, -36.0))
 	query.collision_mask = ENEMY_MASK
 
-	var target: FieldEnemy
-	var closest: float = INF
+	var targets: Array[FieldEnemy] = []
 	var hits: Array[Dictionary] = get_world_2d().direct_space_state.intersect_shape(query)
 	for hit: Dictionary in hits:
 		var enemy: FieldEnemy = hit["collider"] as FieldEnemy
-		if enemy == null or enemy.hp == 0:
-			continue
-		var distance: float = global_position.distance_squared_to(enemy.global_position)
-		if distance < closest:
-			target = enemy
-			closest = distance
-
-	if target == null:
-		return
-	var damage: int = profile.physical_damage(target.defense)
-	var reward: int = target.receive_hit(damage, facing_direction)
-	var feedback: String = "%d" % damage
-	if reward > 0:
-		feedback += "\n+%d EXP" % reward
-		profile.add_exp(reward)
-	show_floating_text(target.global_position, feedback, Color("#ffd58a"))
+		if enemy != null and enemy.hp > 0:
+			targets.append(enemy)
+	targets.sort_custom(func(a: FieldEnemy, b: FieldEnemy) -> bool:
+		return global_position.distance_squared_to(a.global_position) < global_position.distance_squared_to(b.global_position)
+	)
+	for target: FieldEnemy in targets.slice(0, target_count):
+		var damage: int = profile.physical_damage(target.defense, multiplier)
+		var reward: int = target.receive_hit(damage, facing_direction)
+		var feedback: String = str(damage)
+		if reward > 0:
+			feedback += "\n+%d EXP" % reward
+			profile.add_exp(reward)
+			enemy_defeated.emit(target.sprite_id, target.global_position)
+		show_floating_text(target.global_position, feedback, tint)
 
 
 func update_sprite() -> void:
 	sprite.flip_h = slash.scale.x < 0.0 if slash.visible else facing_direction < 0.0
+	if class_sprite.visible:
+		class_sprite.flip_h = sprite.flip_h
+		class_sprite.position.y = -roundf(absf(sin(global_position.x * 0.044)) * 4.0) if state == MovementState.WALK else 0.0
+		class_sprite.rotation = 0.10 * facing_direction if slash.visible else 0.0
+		return
 	if slash.visible:
 		sprite.play(&"attack")
 	elif state == MovementState.WALK:
@@ -139,6 +207,16 @@ func update_sprite() -> void:
 		sprite.play(&"idle")
 	else:
 		sprite.play(&"air")
+
+
+func refresh_class_sprite() -> void:
+	if displayed_job == profile.job:
+		return
+	displayed_job = profile.job
+	class_sprite.texture = load("res://assets/characters/%s.png" % displayed_job) as Texture2D
+	class_sprite.offset.y = -class_sprite.texture.get_height() / 2.0
+	class_sprite.show()
+	sprite.hide()
 
 
 func check_contact_damage() -> void:

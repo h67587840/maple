@@ -13,6 +13,7 @@ const EDGE: Array[Color] = [
 	Color("#9d9a92"), Color("#777786"), Color("#d37f48")
 ]
 const THEME = preload("res://assets/maple_ui.tres")
+const NPC_FRAMES = preload("res://assets/characters/wayfarer_frames.tres")
 
 var zone: Dictionary
 var world: Dictionary
@@ -41,6 +42,10 @@ func _ready() -> void:
 
 	for gate: Array in zone["portals"]:
 		add_portal(gate)
+	if zone.has("merchant"):
+		add_npc(float(zone["merchant"]), "補給商人", Color("#e8b47f"))
+	if zone.has("mentor"):
+		add_npc(float(zone["mentor"]), "轉職教官", Color.WHITE, String(zone["trainer"]))
 	for spec: Array in zone["monsters"]:
 		var mob: EnemyController = Enemy.instantiate() as EnemyController
 		mob.position = Vector2(float(spec[1]), GROUND - 1.0)
@@ -52,6 +57,41 @@ func _ready() -> void:
 			mob.collision_mask = 3
 		mob.configure(monster_table[String(spec[0])])
 		add_child(mob)
+
+
+func add_npc(x: float, title: String, tint: Color, job: String = "") -> void:
+	var npc: Node2D = Node2D.new()
+	npc.position = Vector2(x, GROUND)
+	add_child(npc)
+	var sprite: Sprite2D = Sprite2D.new()
+	if job.is_empty():
+		sprite.texture = NPC_FRAMES.get_frame_texture(&"idle", 0)
+		sprite.offset.y = -17.0
+	else:
+		sprite.texture = load("res://assets/characters/%s.png" % job) as Texture2D
+		sprite.offset.y = -sprite.texture.get_height() * 0.5
+	sprite.scale = Vector2(3.0, 3.0)
+	sprite.modulate = tint
+	npc.add_child(sprite)
+	var nameplate: Label = Label.new()
+	nameplate.theme = THEME
+	nameplate.text = title
+	nameplate.position = Vector2(-78, -107)
+	nameplate.size.x = 156
+	nameplate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nameplate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nameplate.add_theme_color_override("font_outline_color", Color("#172630"))
+	nameplate.add_theme_constant_override("outline_size", 7)
+	npc.add_child(nameplate)
+
+
+func service_near(point: Vector2) -> String:
+	if absf(point.y - GROUND) > 52.0:
+		return ""
+	for service: String in ["merchant", "mentor"]:
+		if zone.has(service) and absf(point.x - float(zone[service])) <= 66.0:
+			return service
+	return ""
 
 
 func _draw() -> void:

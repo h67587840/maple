@@ -36,7 +36,7 @@ func configure(config: Dictionary) -> void:
 	move_speed = float(config["move_speed"])
 	respawn_seconds = float(config["respawn_seconds"])
 	sprite_id = int(config["sprite"])
-	body_size = Vector2(float(config["body"][0]), float(config["body"][1]))
+	body_size = Vector2(float(config["body"][0]), float(config["body"][1])) * 1.25
 	hover_height = float(config["hover"])
 
 
@@ -44,9 +44,9 @@ func _ready() -> void:
 	spawn_point = global_position
 	monster_name.text = display_name
 	sprite.texture = load("res://assets/world/foe_%02d.png" % sprite_id) as Texture2D
-	sprite.scale = Vector2(2.0, 2.0)
+	sprite.scale = Vector2(2.6, 2.6)
 	sprite.offset.y = -sprite.texture.get_height() * 0.5
-	$Visual/Readout.position.y = -sprite.texture.get_height() * 2.0 - 5.0
+	$Visual/Readout.position.y = -sprite.texture.get_height() * sprite.scale.y - 5.0
 	var collider: CollisionShape2D = $CollisionShape2D
 	var shape: RectangleShape2D = RectangleShape2D.new()
 	shape.size = body_size

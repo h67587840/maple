@@ -23,7 +23,8 @@ func _ready() -> void:
 	add_control(right_controls, &"jump", "跳躍", Vector2(-84, -84))
 	add_control(right_controls, &"attack", "攻擊", Vector2(-178, -84))
 	add_control(right_controls, &"pickup", "撿取", Vector2(-272, -84))
-	add_control(right_controls, &"skill_1", "技能", Vector2(-84, -178))
+	add_control(right_controls, &"skill_1", "技能1", Vector2(-84, -178))
+	add_control(right_controls, &"skill_2", "技能2", Vector2(-178, -178))
 
 
 func add_control(anchor: Control, action_name: StringName, caption: String, offset: Vector2) -> void:

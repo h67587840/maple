@@ -1,8 +1,11 @@
 extends Label
 
+const THEME = preload("res://assets/maple_ui.tres")
+
 
 func play(message: String, tint: Color) -> void:
 	text = message
+	theme = THEME
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	z_index = 2

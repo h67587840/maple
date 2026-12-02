@@ -4,6 +4,9 @@ const CharacterStats = preload("res://scenes/player/character_stats.gd")
 const Player = preload("res://scenes/player/player.gd")
 const Region = preload("res://scenes/maps/region.gd")
 const MapUI = preload("res://scenes/ui/exploration_map.gd")
+const AdventureMenu = preload("res://scenes/ui/adventure_menu.gd")
+const Loot = preload("res://scenes/maps/loot.gd")
+const MATERIALS: Array[String] = ["gel", "tooth", "tooth", "bone", "bone", "scale", "scale", "ash", "ash", "crest"]
 const START_REGION: String = "windhaven"
 const PORTAL_OFFSET: float = 88.0
 
@@ -13,16 +16,19 @@ var monster_table: Dictionary
 var active_id: String
 var region: Region
 var nearby_gate: Array = []
+var service: String
 var switching: bool = false
 
 @onready var player: Player = $Player
 @onready var camera: Camera2D = $Player/Camera
 @onready var map_ui: MapUI = $ExplorationMap
+@onready var adventure_menu: AdventureMenu = $AdventureMenu
 
 
 func _enter_tree() -> void:
 	$Player.profile = profile
 	$HUD.profile = profile
+	$AdventureMenu.profile = profile
 
 
 func _ready() -> void:
@@ -30,6 +36,7 @@ func _ready() -> void:
 	monster_table = JSON.parse_string(FileAccess.get_file_as_string("res://data/monsters.json"))
 	map_ui.configure(world)
 	map_ui.portal_requested.connect(activate_portal)
+	player.enemy_defeated.connect(spawn_loot)
 	load_region(START_REGION, "")
 
 
@@ -37,14 +44,25 @@ func _physics_process(_delta: float) -> void:
 	if switching:
 		return
 	var gate: Array = region.portal_near(player.global_position)
-	if gate != nearby_gate:
+	var near_service: String = region.service_near(player.global_position)
+	if gate != nearby_gate or near_service != service:
 		nearby_gate = gate
+		service = near_service
 		region.highlight_portal(gate)
-		var destination: String = "" if gate.is_empty() else String(world[String(gate[0])]["name"])
-		map_ui.show_portal(destination)
+		if not gate.is_empty():
+			map_ui.show_portal(String(world[String(gate[0])]["name"]))
+		else:
+			var caption: String = ""
+			if service == "merchant":
+				caption = "↑  補給商店"
+			elif service == "mentor":
+				caption = "↑  轉職教官"
+			map_ui.show_interaction(caption)
 
 	if Input.is_action_just_pressed(&"move_up"):
 		activate_portal()
+	if Input.is_action_pressed(&"pickup") or Input.is_action_just_pressed(&"pickup"):
+		pickup_nearby()
 
 
 func activate_portal() -> void:
@@ -52,6 +70,12 @@ func activate_portal() -> void:
 		return
 	var gate: Array = region.portal_near(player.global_position)
 	if gate.is_empty():
+		var local_service: String = region.service_near(player.global_position)
+		var trainer: String = String(region.zone.get("trainer", ""))
+		if local_service == "merchant":
+			adventure_menu.open("buy", trainer)
+		elif local_service == "mentor":
+			adventure_menu.open("mentor", trainer)
 		return
 	switching = true
 	load_region.call_deferred(String(gate[0]), active_id)
@@ -81,6 +105,40 @@ func load_region(destination: String, origin: String) -> void:
 	camera.reset_smoothing()
 	camera.force_update_scroll()
 	nearby_gate = []
+	service = ""
 	map_ui.show_portal("")
 	map_ui.set_region(destination, region, player, camera)
 	switching = false
+
+
+func spawn_loot(sprite_id: int, where: Vector2) -> void:
+	var material: String = MATERIALS[sprite_id]
+	add_loot(material, where, -9.0)
+	if randf() < 0.28:
+		var bonus: String = ["hp_tea", "mp_tea", "wood_sword", "cloth_coat"].pick_random()
+		add_loot(bonus, where, 16.0)
+
+
+func add_loot(id: String, where: Vector2, offset: float) -> void:
+	var drop: Loot = Loot.new()
+	drop.item = id
+	drop.position = where + Vector2(offset, -20.0)
+	region.add_child(drop)
+	var land_y: float = Region.GROUND - 3.0
+	for ledge: Rect2 in region.terrain:
+		if drop.position.x >= ledge.position.x and drop.position.x <= ledge.end.x and ledge.position.y >= where.y - 4.0:
+			land_y = minf(land_y, ledge.position.y - 3.0)
+	var fall: Tween = drop.create_tween().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	fall.tween_property(drop, "position:y", land_y, 0.43)
+
+
+func pickup_nearby() -> void:
+	for node: Node in get_tree().get_nodes_in_group(&"field_loot"):
+		var drop: Loot = node as Loot
+		if drop.get_parent() != region or drop.is_queued_for_deletion():
+			continue
+		var offset: Vector2 = drop.global_position - player.global_position
+		if absf(offset.x) <= 100.0 and absf(offset.y) <= 62.0:
+			profile.receive_item(drop.item)
+			player.show_floating_text(player.global_position, String(profile.items[drop.item]["name"]), Color("#ffe5a7"))
+			drop.queue_free()

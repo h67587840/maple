@@ -39,8 +39,12 @@ func set_region(id: String, region: Region, player: Node2D, camera: Camera2D) ->
 
 
 func show_portal(destination: String) -> void:
-	portal_button.visible = not destination.is_empty()
-	portal_button.text = "↑  前往%s" % destination
+	show_interaction("" if destination.is_empty() else "↑  前往%s" % destination)
+
+
+func show_interaction(caption: String) -> void:
+	portal_button.visible = not caption.is_empty()
+	portal_button.text = caption
 
 
 func update_details(id: String) -> void:
@@ -65,6 +69,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func toggle_atlas() -> void:
+	if not overlay.visible and get_tree().paused:
+		return
 	overlay.visible = not overlay.visible
 	get_tree().paused = overlay.visible
 	if overlay.visible:

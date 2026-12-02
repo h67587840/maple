@@ -35,7 +35,7 @@ func toggle_stats() -> void:
 
 
 func refresh() -> void:
-	%Identity.text = "Lv. %d  %s · %s" % [profile.level, profile.character_name, profile.JOB]
+	%Identity.text = "Lv. %d  %s · %s" % [profile.level, profile.character_name, profile.job_name()]
 	%Points.text = "可分配 AP  %d       技能 SP  %d" % [profile.ap, profile.sp]
 	for index: int in range(values.size()):
 		values[index].text = str(profile.attributes[index])

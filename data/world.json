@@ -4,7 +4,7 @@
     "terrain": "鄉野聚落",
     "biome": 0,
     "width": 1880,
-    "atlas": [82, 228],
+    "atlas": [86, 209],
     "level": 0,
     "spawn": 250,
     "platforms": [
@@ -15,15 +15,18 @@
     "ladders": [1],
     "monsters": [],
     "portals": [
-      ["sap_path", 1750, -1]
-    ]
+      ["sap_path", 1750, -1],
+      ["forge", 1320, 1],
+      ["starlamp", 890, 1]
+    ],
+    "merchant": 520
   },
   "sap_path": {
     "name": "樹液小徑",
     "terrain": "晴日森林",
     "biome": 1,
     "width": 2290,
-    "atlas": [248, 228],
+    "atlas": [247, 209],
     "level": 1,
     "spawn": 300,
     "platforms": [
@@ -42,7 +45,8 @@
     ],
     "portals": [
       ["windhaven", 130, 1],
-      ["whisper_woods", 2160, -1]
+      ["whisper_woods", 2160, -1],
+      ["cedar", 1440, 1]
     ]
   },
   "whisper_woods": {
@@ -51,7 +55,7 @@
     "biome": 1,
     "art": 6,
     "width": 2720,
-    "atlas": [414, 228],
+    "atlas": [408, 209],
     "level": 2,
     "spawn": 300,
     "platforms": [
@@ -72,7 +76,8 @@
     "portals": [
       ["sap_path", 130, 1],
       ["falcon_ridge", 1300, -1],
-      ["reed_fen", 2590, -1]
+      ["reed_fen", 2590, -1],
+      ["moonveil", 435, 1]
     ]
   },
   "reed_fen": {
@@ -80,7 +85,7 @@
     "terrain": "淺水濕地",
     "biome": 2,
     "width": 2550,
-    "atlas": [579, 228],
+    "atlas": [569, 209],
     "level": 2,
     "spawn": 300,
     "platforms": [
@@ -109,7 +114,7 @@
     "biome": 2,
     "art": 7,
     "width": 2810,
-    "atlas": [743, 228],
+    "atlas": [730, 209],
     "level": 3,
     "spawn": 300,
     "platforms": [
@@ -137,7 +142,7 @@
     "terrain": "高山谷地",
     "biome": 3,
     "width": 2900,
-    "atlas": [414, 85],
+    "atlas": [408, 79],
     "level": 3,
     "spawn": 300,
     "platforms": [
@@ -167,7 +172,7 @@
     "terrain": "月下古城",
     "biome": 4,
     "width": 2640,
-    "atlas": [579, 85],
+    "atlas": [569, 79],
     "level": 4,
     "spawn": 300,
     "platforms": [
@@ -196,7 +201,7 @@
     "biome": 4,
     "art": 8,
     "width": 2860,
-    "atlas": [743, 85],
+    "atlas": [730, 79],
     "level": 5,
     "spawn": 300,
     "platforms": [
@@ -226,7 +231,7 @@
     "terrain": "火山荒原",
     "biome": 5,
     "width": 2750,
-    "atlas": [743, 371],
+    "atlas": [730, 343],
     "level": 5,
     "spawn": 300,
     "platforms": [
@@ -248,7 +253,8 @@
     ],
     "portals": [
       ["moss_falls", 130, 1],
-      ["cinder_crown", 2620, -1]
+      ["cinder_crown", 2620, -1],
+      ["mist_vault", 370, 1]
     ]
   },
   "cinder_crown": {
@@ -257,7 +263,7 @@
     "biome": 5,
     "art": 9,
     "width": 3010,
-    "atlas": [900, 228],
+    "atlas": [891, 209],
     "level": 6,
     "spawn": 300,
     "platforms": [
@@ -278,6 +284,164 @@
     "portals": [
       ["ember_rift", 130, 1],
       ["black_spire", 2880, -1]
+    ]
+  },
+  "forge": {
+    "name": "爐鐵村",
+    "terrain": "劍士轉職村",
+    "biome": 3,
+    "art": 10,
+    "width": 1580,
+    "atlas": [86, 343],
+    "level": 0,
+    "spawn": 310,
+    "platforms": [
+      [305, 469, 252],
+      [721, 420, 355],
+      [1085, 366, 315],
+      [1320, 479, 235]
+    ],
+    "ladders": [1],
+    "monsters": [],
+    "portals": [
+      ["windhaven", 130, 1]
+    ],
+    "merchant": 519,
+    "mentor": 900,
+    "trainer": "fighter"
+  },
+  "starlamp": {
+    "name": "星燈村",
+    "terrain": "法師轉職村",
+    "biome": 4,
+    "art": 11,
+    "width": 1580,
+    "atlas": [86, 79],
+    "level": 0,
+    "spawn": 310,
+    "platforms": [
+      [355, 460, 308],
+      [720, 365, 270],
+      [1100, 420, 380]
+    ],
+    "ladders": [1],
+    "monsters": [],
+    "portals": [
+      ["windhaven", 130, 1]
+    ],
+    "merchant": 519,
+    "mentor": 900,
+    "trainer": "mage"
+  },
+  "cedar": {
+    "name": "杉影村",
+    "terrain": "弓箭手轉職村",
+    "biome": 1,
+    "art": 12,
+    "width": 1580,
+    "atlas": [247, 343],
+    "level": 0,
+    "spawn": 310,
+    "platforms": [
+      [359, 450, 284],
+      [680, 382, 309],
+      [970, 313, 280],
+      [1250, 414, 260]
+    ],
+    "ladders": [1, 2],
+    "monsters": [],
+    "portals": [
+      ["sap_path", 130, 1],
+      ["iron_glen", 1450, -1]
+    ],
+    "merchant": 519,
+    "mentor": 900,
+    "trainer": "archer"
+  },
+  "moonveil": {
+    "name": "月紋村",
+    "terrain": "標賊轉職村",
+    "biome": 4,
+    "art": 13,
+    "width": 1580,
+    "atlas": [247, 79],
+    "level": 0,
+    "spawn": 310,
+    "platforms": [
+      [330, 478, 260],
+      [635, 390, 330],
+      [990, 456, 345],
+      [1290, 378, 245]
+    ],
+    "ladders": [1, 3],
+    "monsters": [],
+    "portals": [
+      ["whisper_woods", 130, 1]
+    ],
+    "merchant": 519,
+    "mentor": 900,
+    "trainer": "rogue"
+  },
+  "iron_glen": {
+    "name": "紅鐵林",
+    "terrain": "峽谷獵場",
+    "biome": 3,
+    "art": 14,
+    "width": 2680,
+    "atlas": [408, 343],
+    "level": 5,
+    "spawn": 320,
+    "platforms": [
+      [430, 479, 270],
+      [760, 393, 300],
+      [1140, 306, 335],
+      [1700, 419, 345],
+      [2210, 471, 305]
+    ],
+    "ladders": [2, 3],
+    "monsters": [
+      ["orc", 430],
+      ["dark_knight", 745],
+      ["skeleton", 1000],
+      ["orc", 1390],
+      ["hellhound", 1730],
+      ["dark_knight", 2060],
+      ["orc", 2310]
+    ],
+    "portals": [
+      ["cedar", 130, 1],
+      ["mist_vault", 2550, -1]
+    ]
+  },
+  "mist_vault": {
+    "name": "霧石祕窟",
+    "terrain": "斷岩獵場",
+    "biome": 2,
+    "art": 15,
+    "width": 2840,
+    "atlas": [569, 343],
+    "level": 6,
+    "spawn": 320,
+    "platforms": [
+      [415, 474, 275],
+      [890, 391, 305],
+      [1300, 308, 325],
+      [1820, 405, 340],
+      [2300, 453, 325]
+    ],
+    "ladders": [2, 3],
+    "monsters": [
+      ["lizard", 445],
+      ["dark_mage", 805],
+      ["harpy", 1235],
+      ["dark_knight", 1570],
+      ["dark_mage", 1910],
+      ["hellhound", 2240],
+      ["chimera", 2450]
+    ],
+    "portals": [
+      ["iron_glen", 130, 1],
+      ["ember_rift", 2710, -1]
     ]
   }
 }

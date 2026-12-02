@@ -1,11 +1,12 @@
 # Project Maple
 
-橫向卷軸動作 RPG。創建 Lv. 1 初心者，從風鈴村出發，在十個連通區域跑跳、探索與打怪升級。
+橫向卷軸動作 RPG。創建 Lv. 1 初心者，從風鈴村出發，在 16 個區域探索、打怪、交易與轉職。
 
 - [在瀏覽器遊玩](https://h67587840.github.io/maple/)
-- [下載 Windows 版](https://github.com/h67587840/maple/releases/tag/v0.3.0)
+- [下載 Windows 版](https://github.com/h67587840/maple/releases/tag/v0.4.0)
 - [角色設定與造型](docs/character-design.md)
 - [世界地圖、區域與怪物](docs/world-design.md)
+- [轉職、交易與技能](docs/advancement.md)
 - [開發進度](ROADMAP.md)
 
 ## 操作
@@ -17,6 +18,10 @@
 | 單向平台下跳 | ↓ ＋跳躍 | ↓ ＋跳躍 |
 | 攀梯 | ↑／↓ | ↑／↓ |
 | 普通攻擊 | Ctrl | 攻擊 |
+| 撿取掉落物 | Z | 撿取 |
+| 背包與技能配點 | B | 左上角「背包」 |
+| 使用技能 | X／C | 技能1／2 |
+| 與附近商人或教官互動 | ↑ | ↑ 或互動提示 |
 | 進入附近傳送門 | ↑ | ↑ 或「前往」按鈕 |
 | 開關大地圖 | M，Esc 可關閉 | 右上角「大地圖」 |
 | 開關能力值 | V 或 HUD 按鈕 | HUD 的「能力值」按鈕 |

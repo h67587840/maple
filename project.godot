@@ -55,6 +55,16 @@ skill_1={
 "events": [Object(InputEventKey,"physical_keycode":88)]
 }
 
+skill_2={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":67)]
+}
+
+toggle_inventory={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":66)]
+}
+
 toggle_stats={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":86)]

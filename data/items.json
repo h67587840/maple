@@ -1,0 +1,119 @@
+{
+  "hp_tea": {
+    "name": "紅葉藥水",
+    "type": "potion",
+    "price": 15,
+    "sell": 7,
+    "hp": 45
+  },
+  "mp_tea": {
+    "name": "藍露藥水",
+    "type": "potion",
+    "price": 18,
+    "sell": 9,
+    "mp": 38
+  },
+  "wood_sword": {
+    "name": "硬木短劍",
+    "type": "weapon",
+    "price": 60,
+    "sell": 30,
+    "attack": 5
+  },
+  "steel_sword": {
+    "name": "鋼刃短劍",
+    "type": "weapon",
+    "price": 155,
+    "sell": 77,
+    "attack": 10
+  },
+  "cloth_coat": {
+    "name": "旅人護衣",
+    "type": "armor",
+    "price": 75,
+    "sell": 37,
+    "defense": 4
+  },
+  "ridge_coat": {
+    "name": "山脊護甲",
+    "type": "armor",
+    "price": 185,
+    "sell": 92,
+    "defense": 8
+  },
+  "iron_saber": {
+    "name": "爐衛鐵劍",
+    "type": "weapon",
+    "price": 210,
+    "sell": 105,
+    "attack": 14,
+    "job": "fighter"
+  },
+  "star_staff": {
+    "name": "星燈短杖",
+    "type": "weapon",
+    "price": 210,
+    "sell": 105,
+    "attack": 14,
+    "job": "mage"
+  },
+  "cedar_bow": {
+    "name": "杉木長弓",
+    "type": "weapon",
+    "price": 210,
+    "sell": 105,
+    "attack": 14,
+    "job": "archer"
+  },
+  "moon_claw": {
+    "name": "月紋拳套",
+    "type": "weapon",
+    "price": 210,
+    "sell": 105,
+    "attack": 14,
+    "job": "rogue"
+  },
+  "darts": {
+    "name": "練習飛鏢 ×20",
+    "type": "supply",
+    "price": 22,
+    "sell": 11,
+    "ammo": 20
+  },
+  "gel": {
+    "name": "彈性凝膠",
+    "type": "loot",
+    "price": 10,
+    "sell": 10
+  },
+  "tooth": {
+    "name": "獵地獸牙",
+    "type": "loot",
+    "price": 20,
+    "sell": 20
+  },
+  "bone": {
+    "name": "古兵碎骨",
+    "type": "loot",
+    "price": 26,
+    "sell": 26
+  },
+  "scale": {
+    "name": "暮澤鱗片",
+    "type": "loot",
+    "price": 31,
+    "sell": 31
+  },
+  "ash": {
+    "name": "玄火餘燼",
+    "type": "loot",
+    "price": 40,
+    "sell": 40
+  },
+  "crest": {
+    "name": "奇美拉徽骨",
+    "type": "loot",
+    "price": 110,
+    "sell": 110
+  }
+}

@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scenes/maps/gameplay.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/exploration_map.tscn" id="5"]
+[ext_resource type="Script" path="res://scenes/ui/adventure_menu.gd" id="6"]
 
 [node name="Gameplay" type="Node2D"]
 script = ExtResource("1")
@@ -25,3 +26,6 @@ position_smoothing_speed = 8.0
 [node name="TouchControls" parent="." instance=ExtResource("3")]
 
 [node name="ExplorationMap" parent="." instance=ExtResource("5")]
+
+[node name="AdventureMenu" type="CanvasLayer" parent="."]
+script = ExtResource("6")
