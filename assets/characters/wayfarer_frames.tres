@@ -1,0 +1,74 @@
+[gd_resource type="SpriteFrames" load_steps=7 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/characters/wayfarer-sprites.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="Idle"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 54, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="StrideA"]
+atlas = ExtResource("1")
+region = Rect2(54, 0, 54, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="StrideB"]
+atlas = ExtResource("1")
+region = Rect2(108, 0, 54, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Air"]
+atlas = ExtResource("1")
+region = Rect2(162, 0, 54, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Attack"]
+atlas = ExtResource("1")
+region = Rect2(216, 0, 54, 36)
+filter_clip = true
+
+[resource]
+animations = [
+{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Idle")
+}],
+"loop": false,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("StrideA")
+}, {
+"duration": 1.0,
+"texture": SubResource("Idle")
+}, {
+"duration": 1.0,
+"texture": SubResource("StrideB")
+}, {
+"duration": 1.0,
+"texture": SubResource("Idle")
+}],
+"loop": true,
+"name": &"run",
+"speed": 11.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Air")
+}],
+"loop": false,
+"name": &"air",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Attack")
+}],
+"loop": false,
+"name": &"attack",
+"speed": 1.0
+}
+]

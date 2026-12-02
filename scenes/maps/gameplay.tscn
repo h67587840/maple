@@ -1,0 +1,34 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/maps/gameplay.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/maps/training_ground.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/green_slime.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="6"]
+
+[node name="Gameplay" type="Node2D"]
+position = Vector2(0, -48)
+script = ExtResource("1")
+
+[node name="TrainingGround" parent="." instance=ExtResource("2")]
+
+[node name="Monsters" type="Node2D" parent="."]
+
+[node name="SlimeWest" parent="Monsters" instance=ExtResource("4")]
+position = Vector2(375, 618)
+
+[node name="SlimeCenter" parent="Monsters" instance=ExtResource("4")]
+position = Vector2(570, 618)
+patrol_distance = 70.0
+
+[node name="SlimeEast" parent="Monsters" instance=ExtResource("4")]
+position = Vector2(925, 618)
+patrol_distance = 144.0
+
+[node name="Player" parent="." instance=ExtResource("3")]
+position = Vector2(232, 610)
+
+[node name="HUD" parent="." instance=ExtResource("6")]
+
+[node name="TouchControls" parent="." instance=ExtResource("5")]

@@ -1,0 +1,187 @@
+[gd_scene load_steps=8 format=3]
+
+[sub_resource type="RectangleShape2D" id="GroundShape"]
+size = Vector2(1280, 100)
+
+[sub_resource type="RectangleShape2D" id="WestPlatformShape"]
+size = Vector2(280, 20)
+
+[sub_resource type="RectangleShape2D" id="UpperPlatformShape"]
+size = Vector2(300, 20)
+
+[sub_resource type="RectangleShape2D" id="EastPlatformShape"]
+size = Vector2(250, 20)
+
+[sub_resource type="RectangleShape2D" id="LeftWallShape"]
+size = Vector2(20, 720)
+
+[sub_resource type="RectangleShape2D" id="RightWallShape"]
+size = Vector2(20, 720)
+
+[sub_resource type="RectangleShape2D" id="LadderShape"]
+size = Vector2(32, 224)
+
+[node name="TrainingGround" type="Node2D"]
+
+[node name="DistantHills" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 575, 0, 448, 145, 351, 320, 461, 520, 311, 695, 442, 908, 318, 1120, 450, 1280, 358, 1280, 575)
+color = Color(0.11, 0.22, 0.30, 1)
+
+[node name="NearHills" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 675, 0, 560, 176, 476, 401, 551, 621, 471, 865, 570, 1075, 446, 1280, 545, 1280, 675)
+color = Color(0.15, 0.29, 0.34, 1)
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(640, 670)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("GroundShape")
+
+[node name="Surface" type="Polygon2D" parent="Ground"]
+polygon = PackedVector2Array(-640, -50, 640, -50, 640, 102, -640, 102)
+color = Color(0.19, 0.32, 0.36, 1)
+
+[node name="Edge" type="Polygon2D" parent="Ground"]
+polygon = PackedVector2Array(-640, -50, 640, -50, 640, -45, -640, -45)
+color = Color(0.47, 0.70, 0.54, 1)
+
+
+[node name="WestPlatform" type="StaticBody2D" parent="."]
+position = Vector2(340, 520)
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WestPlatform"]
+shape = SubResource("WestPlatformShape")
+one_way_collision = true
+
+[node name="Surface" type="Polygon2D" parent="WestPlatform"]
+polygon = PackedVector2Array(-140, -10, 140, -10, 140, 10, -140, 10)
+color = Color(0.29, 0.47, 0.43, 1)
+
+[node name="Edge" type="Polygon2D" parent="WestPlatform"]
+polygon = PackedVector2Array(-140, -10, 140, -10, 140, -5, -140, -5)
+color = Color(0.47, 0.70, 0.54, 1)
+
+
+[node name="UpperPlatform" type="StaticBody2D" parent="."]
+position = Vector2(690, 410)
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="UpperPlatform"]
+shape = SubResource("UpperPlatformShape")
+one_way_collision = true
+
+[node name="Surface" type="Polygon2D" parent="UpperPlatform"]
+polygon = PackedVector2Array(-150, -10, 150, -10, 150, 10, -150, 10)
+color = Color(0.29, 0.47, 0.43, 1)
+
+[node name="Edge" type="Polygon2D" parent="UpperPlatform"]
+polygon = PackedVector2Array(-150, -10, 150, -10, 150, -5, -150, -5)
+color = Color(0.47, 0.70, 0.54, 1)
+
+
+[node name="EastPlatform" type="StaticBody2D" parent="."]
+position = Vector2(1060, 510)
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EastPlatform"]
+shape = SubResource("EastPlatformShape")
+one_way_collision = true
+
+[node name="Surface" type="Polygon2D" parent="EastPlatform"]
+polygon = PackedVector2Array(-125, -10, 125, -10, 125, 10, -125, 10)
+color = Color(0.29, 0.47, 0.43, 1)
+
+[node name="Edge" type="Polygon2D" parent="EastPlatform"]
+polygon = PackedVector2Array(-125, -10, 125, -10, 125, -5, -125, -5)
+color = Color(0.47, 0.70, 0.54, 1)
+
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(-10, 360)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("LeftWallShape")
+
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(1290, 360)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+shape = SubResource("RightWallShape")
+
+[node name="Ladder" type="Area2D" parent="."]
+position = Vector2(690, 398)
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ladder"]
+position = Vector2(0, 110)
+shape = SubResource("LadderShape")
+
+[node name="Top" type="Marker2D" parent="Ladder"]
+
+[node name="Bottom" type="Marker2D" parent="Ladder"]
+position = Vector2(0, 222)
+
+[node name="LeftRail" type="Polygon2D" parent="Ladder"]
+polygon = PackedVector2Array(-13, 2, -9, 2, -9, 222, -13, 222)
+color = Color(0.67, 0.51, 0.32, 1)
+
+[node name="RightRail" type="Polygon2D" parent="Ladder"]
+polygon = PackedVector2Array(9, 2, 13, 2, 13, 222, 9, 222)
+color = Color(0.67, 0.51, 0.32, 1)
+
+[node name="Rung0" type="Polygon2D" parent="Ladder"]
+polygon = PackedVector2Array(-9, 16, 9, 16, 9, 20, -9, 20)
+color = Color(0.80, 0.65, 0.43, 1)
+
+[node name="Rung1" type="Polygon2D" parent="Ladder"]
+polygon = PackedVector2Array(-9, 35, 9, 35, 9, 39, -9, 39)
+color = Color(0.80, 0.65, 0.43, 1)
+
+[node name="Rung2" type="Polygon2D" parent="Ladder"]
+polygon = PackedVector2Array(-9, 54, 9, 54, 9, 58, -9, 58)
+color = Color(0.80, 0.65, 0.43, 1)
+
+[node name="Rung3" type="Polygon2D" parent="Ladder"]
+polygon = PackedVector2Array(-9, 73, 9, 73, 9, 77, -9, 77)
+color = Color(0.80, 0.65, 0.43, 1)
+
+[node name="Rung4" type="Polygon2D" parent="Ladder"]
+polygon = PackedVector2Array(-9, 92, 9, 92, 9, 96, -9, 96)
+color = Color(0.80, 0.65, 0.43, 1)
+
+[node name="Rung5" type="Polygon2D" parent="Ladder"]
+polygon = PackedVector2Array(-9, 111, 9, 111, 9, 115, -9, 115)
+color = Color(0.80, 0.65, 0.43, 1)
+
+[node name="Rung6" type="Polygon2D" parent="Ladder"]
+polygon = PackedVector2Array(-9, 130, 9, 130, 9, 134, -9, 134)
+color = Color(0.80, 0.65, 0.43, 1)
+
+[node name="Rung7" type="Polygon2D" parent="Ladder"]
+polygon = PackedVector2Array(-9, 149, 9, 149, 9, 153, -9, 153)
+color = Color(0.80, 0.65, 0.43, 1)
+
+[node name="Rung8" type="Polygon2D" parent="Ladder"]
+polygon = PackedVector2Array(-9, 168, 9, 168, 9, 172, -9, 172)
+color = Color(0.80, 0.65, 0.43, 1)
+
+[node name="Rung9" type="Polygon2D" parent="Ladder"]
+polygon = PackedVector2Array(-9, 187, 9, 187, 9, 191, -9, 191)
+color = Color(0.80, 0.65, 0.43, 1)
+
+[node name="Rung10" type="Polygon2D" parent="Ladder"]
+polygon = PackedVector2Array(-9, 206, 9, 206, 9, 210, -9, 210)
+color = Color(0.80, 0.65, 0.43, 1)

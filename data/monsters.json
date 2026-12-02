@@ -1,0 +1,11 @@
+{
+  "green_slime": {
+    "name": "綠水靈",
+    "max_hp": 28,
+    "exp": 25,
+    "atk": 8,
+    "def": 1,
+    "move_speed": 66.0,
+    "respawn_seconds": 3.0
+  }
+}
