@@ -8,6 +8,7 @@
 - [世界地圖、區域與怪物](docs/world-design.md)
 - [轉職、交易與技能](docs/advancement.md)
 - [開發進度](ROADMAP.md)
+- [開發與美術 Prompt 手冊](docs/development-prompts.md)
 
 ## 操作
 
